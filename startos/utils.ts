@@ -33,7 +33,7 @@ export const noCow = (effects: T.Effects, nets: string[] = []) =>
     effects,
     { imageId: 'bitcoinmonetaryview' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: null,
       mountpoint: dataDir,
       readonly: false,

@@ -28,6 +28,10 @@
 If the **Bitcoin connection** health check asks you to update Bitcoin, install Bitcoin's update; Monetary View
 starts on its own once it is done.
 
+If StartOS rebuilds damaged settings, **Set Web Password** asks for a new password. If Monetary View
+pauses the scan because the rules are unknown, use **Spam Rules** to reselect the rules used for the
+previous scan. Choosing different rules starts a rescan.
+
 ## Using Monetary View
 
 - **Set Web Password** (action): generates a new password and shows it once; save it. If the service is

@@ -55,6 +55,7 @@ const dict = {
   Username: 50,
   Password: 51,
   'Set a password for the web interface': 52,
+  'Confirm the scan rules with Spam Rules before downgrading Monetary View.': 54,
 } as const
 
 /**

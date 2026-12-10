@@ -1,4 +1,5 @@
 import { T } from '@start9labs/start-sdk'
+import { settingsFile } from './fileModels/settings.json'
 import { i18n } from './i18n'
 import { I18nKey } from './i18n/dictionaries/default'
 import { sdk } from './sdk'
@@ -9,15 +10,16 @@ import {
   cookiePath,
   dataDir,
   uiPort,
+  webUser,
 } from './utils'
 
-/** Reads /api/status inside the container (http.client: no proxy) and prints phase + progress as JSON. */
+/** Probes /api/status without a proxy. */
 const STATUS_SCRIPT = [
-  'import base64, http.client, json',
-  `s = json.load(open("${dataDir}/settings.json"))`,
+  'import base64, http.client, json, sys',
+  `password = json.load(open("${dataDir}/${settingsFile}")).get("auth_password", "").strip()`,
   'h = {}',
-  'if s.get("auth_user"):',
-  '    a = base64.b64encode(f\'{s["auth_user"]}:{s.get("auth_password", "")}\'.encode())',
+  'if password:',
+  '    a = base64.b64encode(f"{sys.argv[1]}:{password}".encode())',
   '    h["Authorization"] = "Basic " + a.decode()',
   `c = http.client.HTTPConnection("127.0.0.1", ${uiPort}, timeout=5)`,
   'c.request("GET", "/api/status", headers=h)',
@@ -84,7 +86,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'bitcoinmonetaryview' },
     sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: dataDir,
         readonly: false,
@@ -122,6 +124,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
           BMV_MANAGED_BY: 'startos',
           BMV_BIND: '0.0.0.0',
           BMV_PORT: String(uiPort),
+          // An unset password locks the dashboard.
+          BMV_AUTH_USER: webUser,
           BMV_RPC_URL: `http://${rpc.address}`,
           BMV_RPC_COOKIE_FILE: cookiePath,
           BMV_USE_REST: rpc.rest ? 'true' : 'false',
@@ -143,7 +147,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         // The status call is cheap, but there is no need to ask often.
         trigger: sdk.trigger.cooldownTrigger(30_000),
         fn: async () => {
-          const res = await sub.exec(['python3', '-c', STATUS_SCRIPT])
+          const res = await sub.exec(['python3', '-c', STATUS_SCRIPT, webUser])
           if (res.exitCode !== 0) {
             return { result: 'loading', message: i18n('Starting up') }
           }

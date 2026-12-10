@@ -1,4 +1,4 @@
-import { settingsJson } from '../fileModels/settings.json'
+import { defaultCarrierPolicy, settingsJson } from '../fileModels/settings.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
@@ -10,7 +10,7 @@ const inputSpec = InputSpec.of({
     description: i18n(
       "Monetary Node's carrier policy: oversized OP_RETURN outputs that are exactly-parsed Shielded Bitcoin payment envelopes count as money, not spam. Turn off to use the ruleset of the Monetary Node project's published figures.",
     ),
-    default: true,
+    default: defaultCarrierPolicy,
   }),
 })
 
@@ -34,7 +34,8 @@ export const spamRules = sdk.Action.withInput(
 
   async () => ({
     carrier_policy:
-      (await settingsJson.read((s) => s.carrier_policy).once()) ?? true,
+      (await settingsJson.read((s) => s.carrier_policy).once()) ??
+      defaultCarrierPolicy,
   }),
 
   async ({ effects, input }) => {

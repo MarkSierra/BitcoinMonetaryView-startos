@@ -57,6 +57,7 @@ export default {
     50: 'Benutzername',
     51: 'Passwort',
     52: 'Lege ein Passwort für die Weboberfläche fest',
+    54: 'Bestätige vor dem Downgrade von Monetary View die Scanregeln unter Spam-Regeln.',
   },
   es_ES: {
     0: 'Volver a escanear desde cero',
@@ -113,6 +114,7 @@ export default {
     50: 'Usuario',
     51: 'Contraseña',
     52: 'Establece una contraseña para la interfaz web',
+    54: 'Confirma las reglas de escaneo en Reglas de spam antes de volver a una versión anterior de Monetary View.',
   },
   fr_FR: {
     0: 'Tout réanalyser depuis le début',
@@ -169,6 +171,7 @@ export default {
     50: "Nom d'utilisateur",
     51: 'Mot de passe',
     52: "Définissez un mot de passe pour l'interface web",
+    54: 'Confirmez les règles dans Règles de spam avant de revenir à une version antérieure de Monetary View.',
   },
   pl_PL: {
     0: 'Skanuj od nowa',
@@ -225,5 +228,6 @@ export default {
     50: 'Nazwa użytkownika',
     51: 'Hasło',
     52: 'Ustaw hasło do interfejsu webowego',
+    54: 'Potwierdź reguły skanowania w sekcji Reguły spamu przed powrotem do starszej wersji Monetary View.',
   },
 } satisfies Record<string, LangDict>

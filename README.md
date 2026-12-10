@@ -10,7 +10,7 @@
 > Documentation section of `instructions.md` for links.
 
 [Monetary View](https://github.com/MarkSierra/BitcoinMonetaryView) analyses every block of a Bitcoin
-Core/Knots node with the [Monetary Node](https://github.com/sambitcoin/BitcoinMonetaryNode) rules and shows
+Core, Knots or Roots node with the [Monetary Node](https://github.com/sambitcoin/BitcoinMonetaryNode) rules and shows
 how much spam the node stores, what a Monetary Node would save, and the spam in the current UTXO set.
 It is an independent project, not affiliated with or endorsed by the Monetary Node project; it uses its
 published spam rules unchanged. It is strictly read-only towards the node.
@@ -76,11 +76,16 @@ One file model, the app's own settings file, which the app watches and reloads b
 | --------------- | ------ | ------------------------------------------------------------------------------------------ |
 | `settings.json` | `main` | `speed_profile`, `scan_window`, `timezone`, `carrier_policy`, `auth_user`, `auth_password` |
 
-Seeded with defaults on every init, which fills missing fields and leaves the rest. **Scan Settings**,
-**Spam Rules** and **Set Web Password** rewrite only their own fields; any other key a hand edit adds survives. Connection, bind
-address, port and REST use are not in this file: they are pinned as environment variables (see the quick
-reference), which take precedence over the file in the app. The app runs in managed mode
-(`BMV_MANAGED_BY=startos`), so the web UI shows settings read-only and points to the StartOS actions.
+Init fills missing fields with defaults. An SDK merge saves invalid JSON as
+`settings.json.unparseable-<timestamp>` before rebuilding from defaults. If recovered settings leave the
+rules unknown and the default rules do not match existing results, the scanner waits without deleting
+those results. **Spam Rules** confirms which rules to use. Downgrades to versions that cannot preserve
+unconfirmed rules require a confirmed selection.
+
+**Scan Settings**, **Spam Rules** and **Set Web Password** rewrite only their own fields in a valid file;
+unknown keys survive. Environment variables (see the quick reference) override connection settings,
+bind address, port, REST use and the web username. Managed mode (`BMV_MANAGED_BY=startos`) makes settings
+read-only in the web UI.
 
 ## Dependencies
 
@@ -106,9 +111,9 @@ bitcoind.
 
 ## Installation and First-Run Flow
 
-The web interface uses the app's own HTTP basic auth (`auth_user` / `auth_password`, compared as stored).
-A critical task blocks the first start until **Set Web Password** generates the password; the username is
-always `admin`. On start the app connects to bitcoind, runs a quick pass over the latest
+The web interface uses the app's own HTTP basic auth. The package fixes the username to `admin` and the
+app locks the dashboard when no password is set. A critical task blocks startup until **Set Web Password**
+generates the password. On start the app connects to bitcoind, runs a quick pass over the latest
 1,000 blocks, a sample pass (every 100th block of the remaining history, for an early whole-chain estimate),
 the full history scan (genesis to tip), and then follows new blocks.
 
@@ -136,11 +141,9 @@ Four user-facing actions, all of which change only Monetary View's own data.
 
 ## Tasks
 
-One task, raised by init whenever `auth_password` is empty.
-
-| Task             | Severity | Raised when               | Cleared by         |
-| ---------------- | -------- | ------------------------- | ------------------ |
-| Set Web Password | critical | no web password is stored | running the action |
+| Task             | Severity | Raised when                          | Cleared by         |
+| ---------------- | -------- | ------------------------------------ | ------------------ |
+| Set Web Password | critical | settings hold no usable web password | running the action |
 
 ## Health Checks
 
@@ -163,8 +166,8 @@ volume: nothing is mounted from it, and the package restarts itself once Bitcoin
 
 Backups copy `main` except the per-network result databases (`/mainnet`, `/testnet3`, `/testnet4`, `/signet`,
 `/regtest`, and the staging copies `/.<net>.nocow` and `/.<net>.old` that `nocow.py` uses while converting them):
-they are several GB and can always be rebuilt from the node. Only `settings.json` is backed up,
-so after a restore the app scans from scratch.
+they are several GB and can always be rebuilt from the node. Backups include `settings.json` and any
+copies saved during settings recovery. After a restore the app scans from scratch.
 
 ## Limitations and Differences
 
@@ -195,6 +198,7 @@ startos_managed_env_vars:
   - BMV_MANAGED_BY
   - BMV_BIND
   - BMV_PORT
+  - BMV_AUTH_USER
   - BMV_RPC_URL
   - BMV_RPC_COOKIE_FILE
   - BMV_USE_REST

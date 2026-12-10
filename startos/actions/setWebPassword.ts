@@ -1,5 +1,5 @@
 import { utils } from '@start9labs/start-sdk'
-import { settingsJson } from '../fileModels/settings.json'
+import { settingsJson, webPasswordSet } from '../fileModels/settings.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import { webUser } from '../utils'
@@ -12,7 +12,7 @@ export const setWebPassword = sdk.Action.withoutInput(
     description: i18n(
       'Generate a new random password for the Monetary View web interface. A running service restarts so that only the new password works.',
     ),
-    warning: (await settingsJson.read((s) => s.auth_password).const(effects))
+    warning: (await webPasswordSet.const(effects))
       ? i18n(
           'This replaces the current password, and the old one stops working.',
         )
